@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Year 6 Science Quiz · Multi-level</title>
+    <style>
+        /* ----- global reset & base ----- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #f5f9ff 0%, #e3edfa 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            margin: 0;
+        }
+
+        /* main card – mobile first */
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 20px 40px rgba(0, 20, 40, 0.2), 0 8px 16px rgba(0, 0, 0, 0.08);
+            padding: 24px 20px 32px;
+            max-width: 560px;
+            width: 100%;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* header */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+        }
+
+        .quiz-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #0b2a4a;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .quiz-title small {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #2c5778;
+            background: rgba(44, 87, 120, 0.12);
+            padding: 2px 12px;
+            border-radius: 40px;
+            margin-left: 6px;
+        }
+
+        .level-badge {
+            background: #1a4b6d;
+            color: white;
+            padding: 6px 18px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(0,20,40,0.15);
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        /* progress & meta */
+        .progress-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #1f4763;
+            background: rgba(255,255,255,0.4);
+            padding: 8px 14px;
+            border-radius: 60px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        .progress-row span {
+            font-weight: 600;
+        }
+
+        /* question card */
+        .question-box {
+            background: white;
+            border-radius: 32px;
+            padding: 24px 18px 20px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.02), 0 8px 18px rgba(0, 30, 50, 0.08);
+            margin-bottom: 24px;
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #0b2a3f;
+            margin-bottom: 18px;
+            word-break: break-word;
+        }
+
+        /* options grid */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #f0f6fe;
+            border: 2px solid transparent;
+            border-radius: 60px;
+            padding: 14px 20px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #0b2a3f;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            width: 100%;
+            border: 2px solid #dce7f5;
+            background: #ffffff;
+        }
+
+        .option-btn:active {
+            transform: scale(0.97);
+        }
+
+        .option-btn .letter {
+            background: #d3e2f5;
+            color: #1a4b6d;
+            width: 34px;
+            height: 34px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            flex-shrink: 0;
+            transition: 0.1s;
+        }
+
+        .option-btn.correct {
+            border-color: #1f9d5a;
+            background: #e4f5ea;
+        }
+        .option-btn.correct .letter {
+            background: #1f9d5a;
+            color: white;
+        }
+
+        .option-btn.wrong {
+            border-color: #c74a4a;
+            background: #fde9e9;
+        }
+        .option-btn.wrong .letter {
+            background: #c74a4a;
+            color: white;
+        }
+
+        .option-btn.disabled-true {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .option-btn:not(.disabled-true):hover {
+            background: #e7f0fd;
+            border-color: #8eb3d4;
+        }
+
+        /* feedback message */
+        .feedback-area {
+            min-height: 48px;
+            margin: 12px 0 18px;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 8px 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .feedback-area .fb-correct {
+            color: #116d3b;
+        }
+        .feedback-area .fb-wrong {
+            color: #b13e3e;
+        }
+        .feedback-area .fb-info {
+            color: #2c5778;
+        }
+
+        /* action row */
+        .action-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .btn {
+            border: none;
+            background: white;
+            padding: 12px 22px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #1f4a69;
+            box-shadow: 0 4px 8px rgba(0, 20, 30, 0.08);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex: 1 1 auto;
+            min-width: 100px;
+            transition: 0.15s ease;
+            border: 1px solid rgba(255,255,255,0.6);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-primary {
+            background: #1a4b6d;
+            color: white;
+            box-shadow: 0 6px 12px rgba(20, 60, 100, 0.25);
+            border: 1px solid #2a5f82;
+        }
+        .btn-primary:active {
+            transform: scale(0.95);
+            background: #0f3a55;
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            transform: none;
+            pointer-events: none;
+        }
+
+        .btn-secondary {
+            background: #dce7f5;
+            color: #10364d;
+            border-color: #bccfe0;
+        }
+        .btn-secondary:active {
+            transform: scale(0.95);
+            background: #c5d6ea;
+        }
+
+        .btn-success {
+            background: #1f9d5a;
+            color: white;
+            border-color: #1a7d47;
+        }
+        .btn-success:active {
+            transform: scale(0.95);
+            background: #16804a;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .reset-btn {
+            background: #eef3f9;
+            border: 1px solid #cddcec;
+            color: #1f4a69;
+            min-width: 60px;
+            flex: 0.4;
+        }
+
+        /* responsive fine-tune */
+        @media (max-width: 480px) {
+            .quiz-container { padding: 18px 14px 24px; }
+            .question-text { font-size: 1.2rem; }
+            .option-btn { padding: 12px 16px; font-size: 1rem; }
+            .btn { padding: 10px 14px; min-width: 80px; font-size: 0.9rem; }
+            .level-badge { font-size: 0.85rem; padding: 4px 14px; }
+        }
+        @media (min-width: 600px) {
+            .quiz-container { padding: 32px 28px 36px; }
+        }
+
+        /* utility */
+        .flex-center { display: flex; align-items: center; justify-content: center; }
+        .gap-8 { gap: 8px; }
+        .w-full { width: 100%; }
+        .mt-8 { margin-top: 8px; }
+    </style>
+</head>
+<body>
+<div class="quiz-container" id="app">
+    <!-- header -->
+    <div class="quiz-header">
+        <div class="quiz-title">
+            🔬 Quiz
+            <small>Y6</small>
+        </div>
+        <div class="level-badge" id="levelDisplay">Level 1</div>
+    </div>
+
+    <!-- progress -->
+    <div class="progress-row">
+        <span>📌 <span id="currentQDisplay">1</span>/<span id="totalQDisplay">6</span></span>
+        <span>⭐ <span id="scoreDisplay">0</span></span>
+    </div>
+
+    <!-- question -->
+    <div class="question-box">
+        <div class="question-text" id="questionText">Loading question...</div>
+        <div class="options-grid" id="optionsContainer"></div>
+    </div>
+
+    <!-- feedback -->
+    <div class="feedback-area" id="feedbackArea">
+        <span class="fb-info">✨ Select an answer</span>
+    </div>
+
+    <!-- actions -->
+    <div class="action-row">
+        <button class="btn btn-secondary" id="resetBtn" aria-label="Reset quiz">⟲ Reset</button>
+        <button class="btn btn-primary" id="nextBtn" disabled>Next →</button>
+        <button class="btn btn-success" id="levelUpBtn" style="display: none;">⬆ Level up</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        "use strict";
+
+        // ---------- MULTI-LEVEL SCIENCE QUIZ (Y6) ----------
+        const LEVELS = [
+            { // Level 1 – Biology / Humans
+                name: 'Level 1',
+                questions: [
+                    {
+                        question: 'What is the largest organ in the human body?',
+                        options: ['Liver', 'Skin', 'Brain', 'Heart'],
+                        correct: 1
+                    },
+                    {
+                        question: 'Which system transports oxygen around the body?',
+                        options: ['Digestive', 'Nervous', 'Circulatory', 'Respiratory'],
+                        correct: 2
+                    },
+                    {
+                        question: 'How many bones does an adult human have?',
+                        options: ['106', '206', '306', '406'],
+                        correct: 1
+                    }
+                ]
+            },
+            { // Level 2 – Physics / Forces & Energy
+                name: 'Level 2',
+                questions: [
+                    {
+                        question: 'What force keeps us on the ground?',
+                        options: ['Magnetism', 'Friction', 'Gravity', 'Buoyancy'],
+                        correct: 2
+                    },
+                    {
+                        question: 'Which of these is a renewable energy source?',
+                        options: ['Coal', 'Natural gas', 'Solar', 'Oil'],
+                        correct: 2
+                    },
+                    {
+                        question: 'What is the unit of force?',
+                        options: ['Joule', 'Newton', 'Watt', 'Pascal'],
+                        correct: 1
+                    }
+                ]
+            },
+            { // Level 3 – Chemistry / Materials
+                name: 'Level 3',
+                questions: [
+                    {
+                        question: 'What is the chemical symbol for water?',
+                        options: ['H2O', 'CO2', 'NaCl', 'O2'],
+                        correct: 0
+                    },
+                    {
+                        question: 'Which of these is a mixture?',
+                        options: ['Salt', 'Air', 'Pure gold', 'Distilled water'],
+                        correct: 1
+                    },
+                    {
+                        question: 'What happens to particles when a substance melts?',
+                        options: ['They move faster', 'They move slower', 'They stop moving', 'They disappear'],
+                        correct: 0
+                    }
+                ]
+            }
+        ];
+
+        // ---------- state ----------
+        let currentLevelIndex = 0;           // 0,1,2
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+        let levelCompleted = false;          // true when all questions in current level answered
+
+        // DOM references
+        const levelDisplay = document.getElementById('levelDisplay');
+        const currentQDisplay = document.getElementById('currentQDisplay');
+        const totalQDisplay = document.getElementById('totalQDisplay');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedbackArea = document.getElementById('feedbackArea');
+        const nextBtn = document.getElementById('nextBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const levelUpBtn = document.getElementById('levelUpBtn');
+
+        // helper: get current level questions
+        function getCurrentQuestions() {
+            if (currentLevelIndex >= LEVELS.length) return [];
+            return LEVELS[currentLevelIndex].questions || [];
+        }
+
+        // get current question object
+        function getCurrentQuestion() {
+            const qs = getCurrentQuestions();
+            if (!qs.length || currentQuestionIndex >= qs.length) return null;
+            return qs[currentQuestionIndex];
+        }
+
+        // update UI with current question
+        function renderQuestion() {
+            const qs = getCurrentQuestions();
+            const total = qs.length;
+            if (!total) {
+                // no questions (should not happen)
+                questionText.textContent = '✨ All levels complete!';
+                optionsContainer.innerHTML = '';
+                feedbackArea.innerHTML = '<span class="fb-info">🎉 You finished all levels!</span>';
+                currentQDisplay.textContent = '0';
+                totalQDisplay.textContent = '0';
+                nextBtn.disabled = true;
+                levelUpBtn.style.display = 'none';
+                return;
+            }
+
+            // update level badge
+            levelDisplay.textContent = LEVELS[currentLevelIndex].name || `Level ${currentLevelIndex+1}`;
+
+            const q = getCurrentQuestion();
+            if (!q) {
+                // should not happen
+                return;
+            }
+
+            // progress
+            currentQDisplay.textContent = currentQuestionIndex + 1;
+            totalQDisplay.textContent = total;
+            scoreDisplay.textContent = score;
+
+            // question text
+            questionText.textContent = q.question;
+
+            // options
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.setAttribute('data-index', idx);
+                btn.innerHTML = `<span class="letter">${letters[idx]}</span> ${opt}`;
+                btn.addEventListener('click', () => handleOptionClick(idx));
+                optionsContainer.appendChild(btn);
+            });
+
+            // reset answer state
+            isAnswered = false;
+            levelCompleted = false;
+            // enable options (remove disabled class)
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('disabled-true', 'correct', 'wrong'));
+
+            // feedback
+            feedbackArea.innerHTML = `<span class="fb-info">🤔 Choose an answer</span>`;
+
+            // next button state
+            nextBtn.disabled = true;
+            // hide level up button unless all questions answered (will be shown in check)
+            levelUpBtn.style.display = 'none';
+            // if it's the last question and answered, we might show level up later
+        }
+
+        // handle option click
+        function handleOptionClick(selectedIdx) {
+            if (isAnswered) return;
+            const q = getCurrentQuestion();
+            if (!q) return;
+
+            const isCorrect = (selectedIdx === q.correct);
+            const allOptions = document.querySelectorAll('.option-btn');
+
+            // mark all as disabled
+            allOptions.forEach(btn => btn.classList.add('disabled-true'));
+
+            // highlight correct & wrong
+            allOptions.forEach((btn, idx) => {
+                if (idx === q.correct) btn.classList.add('correct');
+                if (idx === selectedIdx && !isCorrect) btn.classList.add('wrong');
+            });
+
+            // update score
+            if (isCorrect) {
+                score += 1;
+                scoreDisplay.textContent = score;
+                feedbackArea.innerHTML = `<span class="fb-correct">✅ Correct! Well done.</span>`;
+            } else {
+                feedbackArea.innerHTML = `<span class="fb-wrong">❌ Not quite. The correct answer was: ${q.options[q.correct]}</span>`;
+            }
+
+            isAnswered = true;
+            nextBtn.disabled = false;
+
+            // check if level is complete (all questions answered)
+            const qs = getCurrentQuestions();
+            // we consider level complete if current question is the last one
+            if (currentQuestionIndex === qs.length - 1) {
+                levelCompleted = true;
+                // show level up button only if there is a next level
+                if (currentLevelIndex < LEVELS.length - 1) {
+                    levelUpBtn.style.display = 'inline-flex';
+                } else {
+                    levelUpBtn.style.display = 'none';
+                    // last level: show finish message
+                    feedbackArea.innerHTML += `<span class="fb-info"> 🎓 You completed the final level!</span>`;
+                }
+            } else {
+                levelCompleted = false;
+                levelUpBtn.style.display = 'none';
+            }
+        }
+
+        // go to next question (within same level)
+        function goToNextQuestion() {
+            if (!isAnswered) return;
+            const qs = getCurrentQuestions();
+            if (currentQuestionIndex < qs.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                // already at last question -> level complete, but next btn does nothing (we use level up)
+                // but we can keep it disabled
+                nextBtn.disabled = true;
+                // show level up if available
+                if (currentLevelIndex < LEVELS.length - 1) {
+                    levelUpBtn.style.display = 'inline-flex';
+                }
+                feedbackArea.innerHTML = `<span class="fb-info">🏁 Level complete! Tap "Level up" to continue.</span>`;
+            }
+        }
+
+        // level up: move to next level
+        function goToNextLevel() {
+            if (currentLevelIndex < LEVELS.length - 1) {
+                currentLevelIndex++;
+                currentQuestionIndex = 0;
+                // score persists
+                // reset level completed flag
+                levelCompleted = false;
+                levelUpBtn.style.display = 'none';
+                nextBtn.disabled = true;
+                renderQuestion();
+                // update level badge
+                levelDisplay.textContent = LEVELS[currentLevelIndex].name || `Level ${currentLevelIndex+1}`;
+                feedbackArea.innerHTML = `<span class="fb-info">🚀 New level! Good luck.</span>`;
+            } else {
+                // already last level
+                levelUpBtn.style.display = 'none';
+                feedbackArea.innerHTML = `<span class="fb-info">🏆 You have completed all levels!</span>`;
+            }
+        }
+
+        // reset entire quiz
+        function resetQuiz() {
+            currentLevelIndex = 0;
+            currentQuestionIndex = 0;
+            score = 0;
+            isAnswered = false;
+            levelCompleted = false;
+            levelUpBtn.style.display = 'none';
+            nextBtn.disabled = true;
+            renderQuestion();
+            feedbackArea.innerHTML = `<span class="fb-info">🔄 Quiz reset. Start again!</span>`;
+            scoreDisplay.textContent = '0';
+            levelDisplay.textContent = LEVELS[0].name || 'Level 1';
+        }
+
+        // ---------- attach events ----------
+        nextBtn.addEventListener('click', goToNextQuestion);
+        levelUpBtn.addEventListener('click', goToNextLevel);
+        resetBtn.addEventListener('click', resetQuiz);
+
+        // ---------- init ----------
+        function init() {
+            // set first level
+            currentLevelIndex = 0;
+            currentQuestionIndex = 0;
+            score = 0;
+            isAnswered = false;
+            levelCompleted = false;
+            levelUpBtn.style.display = 'none';
+            nextBtn.disabled = true;
+            renderQuestion();
+            scoreDisplay.textContent = '0';
+            levelDisplay.textContent = LEVELS[0].name || 'Level 1';
+        }
+
+        init();
+
+        // extra: handle mobile active state
+        document.addEventListener('touchstart', function(){}, {passive: true});
+
+        // when option clicked we already handle it.
+        // Also expose to window for debugging if needed.
+        window.__quiz = { reset: resetQuiz, next: goToNextQuestion, levelUp: goToNextLevel };
+    })();
+</script>
+</body>
+</html>
